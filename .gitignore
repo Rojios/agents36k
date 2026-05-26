@@ -42,11 +42,8 @@ node_modules
 .opencode/
 opencode.json
 
-# OpenCode session continuation artifacts
-.omo/
-
-# Copilot
-.copilot/
+.codex/
+.agents/
 
 # Gemini CLI (legacy paths kept for compatibility)
 commands/**/*.toml
