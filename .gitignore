@@ -45,6 +45,12 @@ opencode.json
 .codex/
 .agents/
 
+# OpenCode runtime (skills + workflows)
+.agents/
+
+# Cursor agent workflows
+.agent/
+
 # Gemini CLI (legacy paths kept for compatibility)
 commands/**/*.toml
 /commands/
