@@ -34,7 +34,7 @@ _HARNESS_TARGETS = {
     "cursor": [".cursor", ".cursor-plugin"],
     "opencode": [".opencode", "opencode.json"],
     "gemini": ["commands", "agents", "skills"],
-    "antigravity": [".antigravity/agents", ".antigravity/skills"],
+    "antigravity": [".antigravity/agents", ".antigravity/skills", ".antigravity/workflows", ".agent/workflows", ".agents/workflows", ".agents/skills"],
     "copilot": [".copilot/agents", ".copilot/skills", ".copilot/commands"],
 }
 
@@ -166,10 +166,15 @@ def prune_orphans(harness_id: str, output_root: Path, written: set[Path]) -> lis
             if d.is_dir():
                 candidates.extend(p for p in d.rglob("*") if p.is_file())
     elif harness_id == "antigravity":
-        for sub in ("agents", "skills"):
+        for sub in ("agents", "skills", "workflows"):
             d = output_root / ".antigravity" / sub
             if d.is_dir():
                 candidates.extend(p for p in d.rglob("*") if p.is_file())
+        for extra in (".agent", ".agents"):
+            for sub in ("workflows", "skills"):
+                d = output_root / extra / sub
+                if d.is_dir():
+                    candidates.extend(p for p in d.rglob("*") if p.is_file())
     elif harness_id == "copilot":
         for sub in ("agents", "skills"):
             d = output_root / ".copilot" / sub

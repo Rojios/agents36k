@@ -729,6 +729,16 @@ def validate_antigravity(report: Report) -> None:
                         remediation=f"Add a `{key}` field to the custom agent config.",
                     )
 
+            desc = data.get("description")
+            if desc is not None and (not isinstance(desc, str) or not desc.strip()):
+                report.add(
+                    severity="error",
+                    harness="antigravity",
+                    path=agent_json_path,
+                    message="`description` must be a non-empty string",
+                    remediation="Set a non-empty description in agent.json.",
+                )
+
             if "name" in data and data["name"] != agent_json_path.parent.name:
                 report.add(
                     severity="error",
@@ -786,6 +796,38 @@ def validate_antigravity(report: Report) -> None:
                     path=agent_json_path,
                     message=f"model {model!r} doesn't look like a Gemini model id",
                     remediation="Antigravity uses Gemini models (e.g. 'gemini-2.5-pro').",
+                )
+
+    workflows_dir = WORKTREE / ".antigravity" / "workflows"
+    if workflows_dir.is_dir():
+        for workflow_md in workflows_dir.glob("*.md"):
+            content = workflow_md.read_text(encoding="utf-8")
+            fm, body = parse_frontmatter(content)
+            if not fm:
+                report.add(
+                    severity="error",
+                    harness="antigravity",
+                    path=workflow_md,
+                    message="missing or invalid frontmatter",
+                    remediation="Regenerate via `make generate HARNESS=antigravity`.",
+                )
+                continue
+            description = fm.get("description")
+            if not isinstance(description, str) or not description.strip():
+                report.add(
+                    severity="error",
+                    harness="antigravity",
+                    path=workflow_md,
+                    message="missing required `description` field in frontmatter",
+                    remediation="Antigravity workflow files need a non-empty description.",
+                )
+            if not body.strip():
+                report.add(
+                    severity="warning",
+                    harness="antigravity",
+                    path=workflow_md,
+                    message="workflow body is empty",
+                    remediation="Keep the prompt body in the source command markdown.",
                 )
 
 _VALIDATORS = {

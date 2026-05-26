@@ -153,10 +153,11 @@ class AntigravityAdapter(HarnessAdapter):
         content = _antigravity_frontmatter(fm) + "\n\n" + body
         result.written.append(self.write(skill_dir / "SKILL.md", content))
 
-        # Also write to workspace-level .agents/skills/ for IDE/2.0 discovery
-        # (mirrors the workflow approach which writes to both .antigravity/ and .agent/.agents/)
-        agents_skill_dir = Path(".agents") / "skills" / skill_id
-        result.written.append(self.write(agents_skill_dir / "SKILL.md", content))
+        # Also write to workspace-level .agent/skills/ and .agents/skills/ for IDE/2.0 discovery
+        # (mirrors the workflow approach which writes to both .agent/ and .agents/)
+        for skill_parent in (Path(".agent"), Path(".agents")):
+            extra_skill_dir = skill_parent / "skills" / skill_id
+            result.written.append(self.write(extra_skill_dir / "SKILL.md", content))
 
     def _emit_command_as_workflow(self, plugin: PluginSource, command: CommandSource, result: EmitResult) -> None:
         """Emit one command as an Antigravity workflow (``.md``) for IDE/2.0 slash command support."""

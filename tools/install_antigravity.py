@@ -13,6 +13,7 @@ GENERATED_ROOT = REPO_ROOT / ".antigravity"
 ARTIFACT_GLOBS = {
     "agents": "*",
     "skills": "*",
+    "workflows": "*.md",
 }
 
 
@@ -53,6 +54,8 @@ def _generated_artifacts(repo_root: Path) -> list[tuple[str, Path]]:
             continue
         for src in sorted(source_dir.glob(pattern)):
             if subdir in {"agents", "skills"} and not src.is_dir():
+                continue
+            if subdir == "workflows" and not src.is_file():
                 continue
             artifacts.append((subdir, src.resolve()))
     if not artifacts:

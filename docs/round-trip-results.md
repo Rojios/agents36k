@@ -111,12 +111,12 @@ make generate HARNESS=antigravity
 make validate
 
 # Verify artifact tree
-ls .antigravity/agents/   # 191 agent.json profiles
-ls .antigravity/skills/   # 155 skill dirs (each with SKILL.md)
-ls .antigravity/commands/ # 25 command SKILL.md files
+ls .antigravity/agents/    # 191 agent.json profiles
+ls .antigravity/skills/    # 155 skill dirs (each with SKILL.md) + command-derived skills
+ls .antigravity/workflows/ # 25 workflow .md files (command-as-workflow)
 
 # Global install (optional)
-make install-antigravity   # symlinks .antigravity/ -> ~/.antigravity/
+make install-antigravity   # symlinks artifacts to ~/.gemini/antigravity-cli/
 ```
 
 Antigravity CLI currently lacks a CLI verification tool. Manual testing requires
