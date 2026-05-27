@@ -84,7 +84,7 @@ emits harness-native artifacts (not lowest-common-denominator translations):
 | **OpenCode** | `.opencode/agents/`, `.opencode/commands/`, `.opencode/skills/` | `permission:` block from `tools:` allowlist; OpenCode-safe skill names |
 | **Gemini CLI** | `skills/`, `agents/`, `commands/` (TOML) | Native skills + subagents (April 2026 spec) |
 | **Copilot** | `.copilot/agents/`, `.copilot/skills/`, `.copilot/commands/` | Markdown agent profiles + SKILL.md skills + commands-as-skills; model maps to GPT-5 family |
-| **Antigravity CLI** | `.antigravity/agents/`, `.antigravity/skills/`, `.antigravity/commands/` | Lowercase agent.json per agent + SKILL.md skills + commands-as-skills; model maps to Gemini 2.5 family |
+| **Antigravity CLI** | `.antigravity/agents/`, `.antigravity/skills/`, `.antigravity/workflows/` | Lowercase agent.json per agent + SKILL.md skills + workflows (commands); model maps to Gemini 2.5 family |
 
 ```bash
 make generate-all                        # all six
@@ -142,7 +142,7 @@ integrations for this marketplace's other supported harnesses.
 | OpenCode | [integrations/opencode-plugin](https://github.com/major7apps/pensyve/tree/main/integrations/opencode-plugin) |
 | Gemini CLI | `gemini extensions install https://github.com/major7apps/pensyve` |
 | Copilot | `.copilot/` in repo root or `~/.copilot/` via `make install-copilot` |
-| Antigravity CLI | `.antigravity/` in repo root or `~/.antigravity/` via `make install-antigravity` |
+| Antigravity CLI | `.antigravity/` in repo root or `~/.gemini/antigravity-cli/` via `make install-antigravity` |
 
 ## License
 

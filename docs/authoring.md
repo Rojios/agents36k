@@ -106,7 +106,7 @@ clean naming — pick distinct names for skill/command pairs within a plugin.
 ### Model aliases
 
 | Source field | Codex | Cursor | OpenCode | Gemini | Copilot | Antigravity CLI |
-|---|---|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|---|
 | `model: opus` | `gpt-5` | `inherit` | `anthropic/claude-opus-4-7` | `gemini-2.5-pro` | `gpt-5` | `gemini-2.5-pro` |
 | `model: sonnet` | `gpt-5-mini` | `inherit` | `anthropic/claude-sonnet-4-6` | `gemini-2.5-pro` | `gpt-5-mini` | `gemini-2.5-pro` |
 | `model: haiku` | `gpt-5-nano` | `inherit` | `anthropic/claude-haiku-4-5-20251001` | `gemini-2.5-flash` | `gpt-5-nano` | `gemini-2.5-flash` |

@@ -39,7 +39,11 @@ class Finding:
     remediation: str = ""
 
     def render(self) -> str:
-        rel = self.path.relative_to(WORKTREE) if self.path.is_relative_to(WORKTREE) else self.path
+        rel = (
+            self.path.relative_to(WORKTREE)
+            if self.path.is_relative_to(WORKTREE)
+            else self.path
+        )
         tail = f"\n    fix: {self.remediation}" if self.remediation else ""
         return f"[{self.severity}] {self.harness}: {rel}: {self.message}{tail}"
 
@@ -118,7 +122,9 @@ def validate_codex(report: Report) -> None:
 
     # 1. Every agent .toml parses and has required fields.
     required_agent_fields = {"name", "description", "developer_instructions"}
-    for toml_path in (root / "agents").glob("*.toml") if (root / "agents").is_dir() else []:
+    for toml_path in (
+        (root / "agents").glob("*.toml") if (root / "agents").is_dir() else []
+    ):
         try:
             data = tomllib.loads(toml_path.read_text(encoding="utf-8"))
         except tomllib.TOMLDecodeError as e:
@@ -630,8 +636,12 @@ def validate_copilot(report: Report) -> None:
                     remediation="Regenerate via `make generate HARNESS=copilot`.",
                 )
                 continue
-            _check_nonempty_str_field(report, fm, "name", "copilot", agent_md, label="agent")
-            _check_nonempty_str_field(report, fm, "description", "copilot", agent_md, label="agent")
+            _check_nonempty_str_field(
+                report, fm, "name", "copilot", agent_md, label="agent"
+            )
+            _check_nonempty_str_field(
+                report, fm, "description", "copilot", agent_md, label="agent"
+            )
     # 3. Skills: validate .copilot/skills/*/SKILL.md exists and has valid frontmatter.
     skills_dir = WORKTREE / ".copilot" / "skills"
     if skills_dir.is_dir():
@@ -648,8 +658,12 @@ def validate_copilot(report: Report) -> None:
                     remediation="Regenerate via `make generate HARNESS=copilot`.",
                 )
                 continue
-            _check_nonempty_str_field(report, fm, "name", "copilot", skill_md, label="skill")
-            _check_nonempty_str_field(report, fm, "description", "copilot", skill_md, label="skill")
+            _check_nonempty_str_field(
+                report, fm, "name", "copilot", skill_md, label="skill"
+            )
+            _check_nonempty_str_field(
+                report, fm, "description", "copilot", skill_md, label="skill"
+            )
 
     commands_dir = WORKTREE / ".copilot" / "commands"
     if commands_dir.is_dir():
@@ -687,6 +701,7 @@ def validate_copilot(report: Report) -> None:
     if not found_any:
         return
 
+
 def validate_antigravity(report: Report) -> None:
     """Validate Antigravity agent and skill files under WORKTREE/.antigravity."""
     skills_dir = WORKTREE / ".antigravity" / "skills"
@@ -719,24 +734,40 @@ def validate_antigravity(report: Report) -> None:
                 )
                 continue
 
-            for key in ("name", "displayName", "description", "customAgentSpec"):
-                if key not in data:
+            for key in (
+                "name",
+                "displayName",
+                "description",
+                "model",
+                "customAgentSpec",
+            ):
+                if key not in data or data[key] is None:
                     report.add(
                         severity="error",
                         harness="antigravity",
                         path=agent_json_path,
                         message=f"missing required `{key}` field in agent.json",
-                        remediation=f"Add a `{key}` field to the custom agent config.",
+                        remediation=f"Add a non-null `{key}` field to the custom agent config.",
                     )
 
             desc = data.get("description")
-            if desc is not None and (not isinstance(desc, str) or not desc.strip()):
+            if not isinstance(desc, str) or not desc.strip():
                 report.add(
                     severity="error",
                     harness="antigravity",
                     path=agent_json_path,
                     message="`description` must be a non-empty string",
                     remediation="Set a non-empty description in agent.json.",
+                )
+
+            hidden = data.get("hidden")
+            if not isinstance(hidden, bool):
+                report.add(
+                    severity="error",
+                    harness="antigravity",
+                    path=agent_json_path,
+                    message="`hidden` must be a boolean",
+                    remediation="Set `hidden` to false (or true) in agent.json.",
                 )
 
             if "name" in data and data["name"] != agent_json_path.parent.name:
@@ -763,7 +794,11 @@ def validate_antigravity(report: Report) -> None:
                         )
                     else:
                         for s in sections:
-                            if not isinstance(s, dict) or "title" not in s or "content" not in s:
+                            if (
+                                not isinstance(s, dict)
+                                or "title" not in s
+                                or "content" not in s
+                            ):
                                 report.add(
                                     severity="error",
                                     harness="antigravity",
@@ -830,6 +865,7 @@ def validate_antigravity(report: Report) -> None:
                     remediation="Keep the prompt body in the source command markdown.",
                 )
 
+
 _VALIDATORS = {
     "antigravity": validate_antigravity,
     "codex": validate_codex,
@@ -841,11 +877,15 @@ _VALIDATORS = {
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate generated harness artifacts.")
+    parser = argparse.ArgumentParser(
+        description="Validate generated harness artifacts."
+    )
     parser.add_argument(
         "--harness", choices=supported_harnesses(), help="Only validate one harness."
     )
-    parser.add_argument("--strict", action="store_true", help="Exit nonzero on any warning.")
+    parser.add_argument(
+        "--strict", action="store_true", help="Exit nonzero on any warning."
+    )
     args = parser.parse_args()
 
     targets = [args.harness] if args.harness else supported_harnesses()
@@ -871,7 +911,9 @@ def main() -> int:
         print(f.render())
 
     print()
-    print(f"Total: {len(errors)} error(s), {len(warnings)} warning(s), {len(infos)} info.")
+    print(
+        f"Total: {len(errors)} error(s), {len(warnings)} warning(s), {len(infos)} info."
+    )
     if errors:
         return 1
     if args.strict and warnings:

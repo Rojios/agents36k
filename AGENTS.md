@@ -45,8 +45,8 @@ make generate HARNESS=codex      # emits .codex/skills, .codex/agents
 make generate HARNESS=cursor     # emits .cursor-plugin/, .cursor/rules/
 make generate HARNESS=opencode   # emits .opencode/agents/, .opencode/commands/, .opencode/skills/
 make generate HARNESS=gemini     # emits skills/, agents/, commands/ at extension root
-make generate HARNESS=antigravity # emits .antigravity/agents/, .antigravity/skills/
-make generate-all                # all five
+make generate HARNESS=antigravity # emits .antigravity/agents/, .antigravity/skills/, .antigravity/workflows/
+make generate-all                # all six
 make install-opencode            # symlink generated OpenCode artifacts into global config
 ```
 
@@ -61,7 +61,7 @@ Source-of-truth lives only under `plugins/`. Generated artifacts are gitignored 
 - **OpenCode**: mirrored to `.opencode/skills/<plugin>-<skill>/` using hyphenated names for global install
 - **Cursor**: reads `.claude/skills/` directly (no re-emit)
 - **Gemini CLI**: native skills at `skills/<plugin>__<skill>/SKILL.md`
-- **Antigravity CLI**: `.antigravity/skills/<plugin>-<skill>/SKILL.md` (lowercase, hyphen-separated names)
+- **Antigravity CLI**: `.antigravity/skills/<plugin>__<skill>/SKILL.md` (lowercase, double-underscore namespacing)
 
 Top-level `skills/` is Gemini output; do not use it for OpenCode installs.
 
@@ -73,7 +73,7 @@ Top-level `skills/` is Gemini output; do not use it for OpenCode installs.
 - **OpenCode**: `.opencode/agents/<plugin>__<agent>.md` with `mode: subagent` + `permission:` block (locked agents — those with source `tools: []` — get deny-everything except base `skill`/`task`)
 - **Gemini**: `agents/<plugin>__<agent>.md` (April 2026 subagent spec)
 - **Cursor**: reads `.claude/agents/` directly
-- **Antigravity**: `.antigravity/agents/<agent>/agent.json` (Gemini model aliases, lowercase tool names)
+- **Antigravity**: `.antigravity/agents/<plugin>__<agent>/agent.json` (Gemini model aliases, lowercase tool names)
 
 ## Why this file is short
 

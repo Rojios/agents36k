@@ -34,7 +34,15 @@ _HARNESS_TARGETS = {
     "cursor": [".cursor", ".cursor-plugin"],
     "opencode": [".opencode", "opencode.json"],
     "gemini": ["commands", "agents", "skills"],
-    "antigravity": [".antigravity/agents", ".antigravity/skills", ".antigravity/workflows", ".agent/workflows", ".agents/workflows", ".agents/skills"],
+    "antigravity": [
+        ".antigravity/agents",
+        ".antigravity/skills",
+        ".antigravity/workflows",
+        ".agent/workflows",
+        ".agent/skills",
+        ".agents/workflows",
+        ".agents/skills",
+    ],
     "copilot": [".copilot/agents", ".copilot/skills", ".copilot/commands"],
 }
 
@@ -65,7 +73,9 @@ def get_adapter(harness_id: str, output_root: Path) -> HarnessAdapter:
         from tools.adapters.copilot import CopilotAdapter
 
         return CopilotAdapter(output_root=output_root)
-    raise ValueError(f"Unknown harness: {harness_id}. Supported: {supported_harnesses()}")
+    raise ValueError(
+        f"Unknown harness: {harness_id}. Supported: {supported_harnesses()}"
+    )
 
 
 def _validate_output_root(output_root: Path) -> str | None:

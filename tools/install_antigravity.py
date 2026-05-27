@@ -79,7 +79,9 @@ def _link_one(src: Path, dst: Path, *, force: bool, report: InstallReport) -> No
             return
         dst.unlink()
     elif dst.exists():
-        report.errors.append(f"{dst} already exists and is not a symlink; refusing to overwrite")
+        report.errors.append(
+            f"{dst} already exists and is not a symlink; refusing to overwrite"
+        )
         return
 
     dst.parent.mkdir(parents=True, exist_ok=True)
@@ -133,21 +135,53 @@ def uninstall(
     return report
 
 
+def list_installed(
+    *,
+    repo_root: Path = REPO_ROOT,
+    config_dir: Path | None = None,
+) -> InstallReport:
+    config_dir = (config_dir or default_config_dir()).expanduser()
+    generated_root = (repo_root / ".antigravity").resolve(strict=False)
+    report = InstallReport()
+
+    for subdir in ARTIFACT_GLOBS:
+        target_dir = config_dir / subdir
+        if not target_dir.is_dir():
+            continue
+        for dst in sorted(target_dir.iterdir()):
+            if not dst.is_symlink():
+                continue
+            target = dst.resolve(strict=False)
+            if _is_relative_to(target, generated_root):
+                print(f"  linked:  {subdir}/{dst.name} -> {target}")
+                report.linked += 1
+            else:
+                print(f"  foreign: {subdir}/{dst.name} -> {target}")
+    return report
+
+
 def _print_report(action: str, config_dir: Path, report: InstallReport) -> None:
-    print(
-        f"{action}: config={config_dir} linked={report.linked} unchanged={report.unchanged} "
-        f"removed={report.removed} skipped={report.skipped}"
-    )
+    if action == "list":
+        print(
+            f"{action}: config={config_dir} repo-owned={report.linked} foreign={report.skipped}"
+        )
+    else:
+        print(
+            f"{action}: config={config_dir} linked={report.linked} unchanged={report.unchanged} "
+            f"removed={report.removed} skipped={report.skipped}"
+        )
     for error in report.errors:
         print(f"error: {error}")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("install", "uninstall"))
+    parser.add_argument("action", choices=("install", "uninstall", "list"))
     parser.add_argument("--config-dir", type=Path, default=None)
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
-    parser.add_argument("--force", action="store_true", help="Replace conflicting symlinks only")
+    parser.add_argument(
+        "--force", action="store_true", help="Replace conflicting symlinks only"
+    )
     args = parser.parse_args()
 
     if args.config_dir:
@@ -163,7 +197,11 @@ def main() -> int:
     ok = True
     for target in targets:
         if args.action == "install":
-            report = install(repo_root=args.repo_root, config_dir=target, force=args.force)
+            report = install(
+                repo_root=args.repo_root, config_dir=target, force=args.force
+            )
+        elif args.action == "list":
+            report = list_installed(repo_root=args.repo_root, config_dir=target)
         else:
             report = uninstall(repo_root=args.repo_root, config_dir=target)
         _print_report(args.action, target, report)
